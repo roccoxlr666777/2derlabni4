@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Esquema Fenicio: Auditoría Laboral (LFT)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Montserrat:wght@400;600;700&display=swap');
+
+        :root {
+            --fenician-blue: #07101e;
+            --fenician-gold: #C5A059;
+            --fenician-light: #f7f4ea;
+            --fenician-red: #8a1c1c;
+            --fenician-accent: #152b4d;
+            --success: #1e7145;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--fenician-blue);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            background-image: radial-gradient(circle at top right, var(--fenician-accent) 0%, var(--fenician-blue) 100%);
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: var(--fenician-light);
+            border: 3px solid var(--fenician-gold);
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            position: relative;
+            border-radius: 4px;
+        }
+
+        h1, h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--fenician-blue);
+            text-align: center;
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: 2.6em;
+            border-bottom: 2px solid var(--fenician-gold);
+            padding-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        p { font-size: 1.1em; line-height: 1.6; }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            background: var(--fenician-blue);
+            color: var(--fenician-gold);
+            padding: 15px 25px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            border: 1px solid var(--fenician-gold);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .input-group { margin: 30px 0; text-align: center; }
+        .input-group input {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-family: 'Montserrat', sans-serif;
+            border: 2px solid var(--fenician-blue);
+            border-radius: 4px;
+            outline: none;
+            text-align: center;
+            font-weight: 600;
+        }
+        .input-group input:focus { border-color: var(--fenician-gold); }
+
+        .korda-quote {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25em;
+            font-style: italic;
+            margin-bottom: 25px;
+            background: #fff;
+            border-left: 6px solid var(--fenician-gold);
+            padding: 25px;
+            color: var(--fenician-blue);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .korda-quote strong {
+            color: var(--fenician-red);
+            font-style: normal;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            background: #fff;
+            color: var(--fenician-blue);
+            border: 1px solid #ccc;
+            padding: 18px;
+            font-size: 1.05em;
+            font-family: 'Montserrat', sans-serif;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 4px;
+            transition: all 0.2s;
+            line-height: 1.5;
+            border-left: 5px solid transparent;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-left: 5px solid var(--fenician-gold);
+            background: #fdfbf7;
+            transform: translateX(4px);
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 4px;
+            display: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .btn-action {
+            width: 100%;
+            background: var(--fenician-blue);
+            color: var(--fenician-gold);
+            border: 1px solid var(--fenician-gold);
+            padding: 18px;
+            font-size: 1.2em;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+            border-radius: 4px;
+            transition: background 0.3s;
+            letter-spacing: 1px;
+        }
+        .btn-action:hover { background: var(--fenician-accent); }
+
+        /* Pantallas */
+        #quiz-screen, #crisis-screen, #end-screen { display: none; }
+        
+        /* Crisis */
+        .crisis-hud { background: var(--fenician-red) !important; color: white !important; border-color: #ff4c4c !important; }
+        .crisis-quote { border-left-color: var(--fenician-red); background: #fff5f5; }
+        
+        /* Certificado */
+        #certificado {
+            background: #fff;
+            color: var(--fenician-blue);
+            padding: 40px;
+            border: 2px solid var(--fenician-gold);
+            text-align: center;
+            margin-top: 20px;
+            position: relative;
+        }
+        #certificado::after {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid var(--fenician-gold);
+            pointer-events: none;
+        }
+        .cert-name { font-size: 2.2em; font-family: 'Cinzel', serif; color: var(--fenician-red); margin: 20px 0; border-bottom: 1px solid #ccc; display: inline-block; padding-bottom: 5px;}
+        .cert-eval { font-style: italic; color: #555; margin-top: 20px; font-size: 1.1em; padding: 20px; background: #f9f9f9; border-left: 4px solid var(--fenician-blue); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen">
+        <h1>El Esquema Fenicio</h1>
+        <h2 style="color: var(--fenician-gold); font-size: 1.2em; margin-bottom: 30px;">División Legal y Recursos Humanos</h2>
+        
+        <p><strong>Posición:</strong> Asesor Jurídico en Jefe.</p>
+        <p><strong>Situación:</strong> Trabajas para el Señor Korda, un genio corporativo sin escrúpulos. Korda conoce las lagunas legales, pero intentará inventarse leyes o retorcer la Ley Federal del Trabajo (LFT) para obtener más ganancias, aplastar a los trabajadores o evadir responsabilidades.</p>
+        <p><strong>Misión:</strong> Tu deber es frenar su administración temeraria. Korda te presentará sus "ideas brillantes". Debes corregirlo con extrema formalidad y precisión, eligiendo el fundamento exacto.
+            <ul>
+                <li>Enfrentarás <strong>20 expedientes de auditoría laboral</strong>.</li>
+                <li>El Cumplimiento Legal inicia en <strong>100%</strong>. Cada error restará <strong>5%</strong>.</li>
+                <li>Al final, deberás evitar la clausura en la <strong>Inspección de la STPS</strong>.</li>
+            </ul>
+        </p>
+        
+        <div class="input-group">
+            <input type="text" id="student-name" placeholder="Firma con tu nombre legal para el registro..." required>
+        </div>
+
+        <button type="button" class="btn-action" onclick="iniciarSimulador()">Acceder al Despacho de Korda ➔</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="hud">
+            <span id="q-counter">Expediente: 1/20</span>
+            <span id="compliance-bar">Cumplimiento Legal: 100%</span>
+        </div>
+        
+        <div id="question-container">
+            <div class="korda-quote" id="q-text">Cargando expediente laboral...</div>
+            <div class="options" id="options-box"></div>
+        </div>
+
+        <div id="feedback-box" class="feedback"></div>
+        <button type="button" class="btn-action" id="btn-next" style="display:none;" onclick="siguientePregunta()">Evaluar Siguiente Expediente ➔</button>
+    </div>
+
+    <div id="crisis-screen">
+        <div class="hud crisis-hud">
+            <span>⚠️ INSPECCIÓN DE LA STPS (NO AFECTA PUNTAJE)</span>
+            <span>DECISIÓN DE SUPERVIVENCIA</span>
+        </div>
+        
+        <div id="crisis-container">
+            <div class="korda-quote crisis-quote" id="crisis-text">
+                <strong>[El Señor Korda, inmutable y frío]:</strong><br>
+                "¡Tenemos una inspección sorpresa de la Secretaría del Trabajo en la puerta! Descubrieron a nuestros eventuales sin contrato y a los extranjeros sin papeles. Mi plan: sobornar al inspector con $200,000 en efectivo y esconder a los empleados irregulares en los ductos de ventilación. ¿Ejecutamos la maniobra?"
+            </div>
+            <div class="options" id="crisis-options-box"></div>
+        </div>
+
+        <div id="crisis-feedback-box" class="feedback"></div>
+        <button type="button" class="btn-action" id="btn-finish" style="display:none;" onclick="mostrarPantallaFinal()">Solicitar Veredicto del Directorio ➔</button>
+    </div>
+
+    <div id="end-screen">
+        <h1>Evaluación del Directorio</h1>
+        
+        <div id="certificado">
+            <h2>ACTA CORPORATIVA FENICIA</h2>
+            <p style="margin-top: 5px; font-style: italic;">División Legal y Recursos Humanos</p>
+            <p style="margin-top: 30px;">Se hace constar que el asesor:</p>
+            <h3 class="cert-name" id="cert-name">Nombre</h3>
+            
+            <div class="cert-details">
+                <h3 id="cert-score" style="color: var(--fenician-blue);">Cumplimiento Legal Retenido: 0%</h3>
+                <h3 id="cert-crisis" style="color: var(--fenician-red);">Destino de la Empresa: N/A</h3>
+                
+                <p class="cert-eval" id="cynical-eval">Evaluación Cínica...</p>
+            </div>
+        </div>
+
+        <button type="button" class="btn-action" style="background: #e67e22; border-color: #e67e22; margin-top: 20px;" onclick="descargarPDF()">📥 Imprimir Acta Oficial (PDF)</button>
+        <button type="button" class="btn-action" style="background: #27ae60; border-color: #27ae60; margin-top: 10px;" onclick="enviarWhatsApp()">📱 Reportar al Director (WhatsApp)</button>
+        <button type="button" class="btn-action" style="background: #333; border-color: #333; margin-top: 10px;" onclick="location.reload()">Reiniciar Simulación</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    // BASE DE DATOS DE 20 PREGUNTAS
+    // Todas las opciones siguen estrictamente la norma: "Señor Korda, le informo que es [cierto/falso] que..."
+    // En cada pregunta hay exactamente 2 opciones "es cierto que..." y 2 opciones "es falso que..."
+    var dbLaboral = [
+        {
+            q: "<strong>[Korda]:</strong> 'Cualquier máquina, algoritmo o corporación pequeña que yo contrate y me genere dinero es legalmente mi trabajador, y por lo tanto, puedo aplicarles la LFT a mi conveniencia.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que una máquina o corporación lo sea; el trabajador es exclusivamente la persona física que presta a otra (física o moral) un trabajo personal subordinado, sea físico o intelectual.", correct: true },
+                { text: "Señor Korda, le informo que es cierto que un algoritmo se considera trabajador si cuenta con un contrato de prestación de servicios digitales asimilados a salarios.", correct: false },
+                { text: "Señor Korda, le informo que es falso que una persona física sea la única; también las personas morales pequeñas pueden catalogarse como trabajadores si hay subordinación total.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la ley reconoce como trabajador a cualquier entidad física, jurídica o artificial que genere plusvalía en favor del patrón.", correct: false }
+            ],
+            feedback: "La LFT (Art. 8) define al trabajador únicamente como una persona física."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'El gobierno se metió en nuestros negocios en la 'segunda etapa' histórica de regulación para cobrarnos cuotas sindicales obligatorias y darnos vacaciones por decreto.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que ese fuera el objetivo inicial; las figuras legales que empezaron a regular el trabajo en la segunda etapa fueron los derechos humanos, normas de seguridad e higiene, y el pago de impuestos.", correct: true },
+                { text: "Señor Korda, le informo que es falso que se implementaran impuestos para servicios públicos; en esa etapa solo se consolidó la prohibición del trabajo infantil en las minas.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la segunda etapa se caracterizó exclusivamente por la creación de los sindicatos de Estado y el pago de utilidades a los obreros.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el Estado intervino para fijar jornadas de 8 horas y crear los tribunales de conciliación y arbitraje como primera medida global.", correct: false }
+            ],
+            feedback: "En la segunda etapa, el Estado asume su rol protector integrando los derechos humanos, la seguridad social y tributaria."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Están haciendo un escándalo en el congreso con la reducción de la jornada laboral a 40 horas semanales. Modificaré las nóminas porque tendré que pagar horas extras desde mañana mismo.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que deba pagarlas desde mañana; los cambios normativos en la jornada laboral, de ser aprobados definitivamente, empezarán a surtir efectos a partir de enero del 2027.", correct: true },
+                { text: "Señor Korda, le informo que es falso que la jornada sea de 40 horas, el cambio real fue a 42 horas y surtirá efectos en el próximo ejercicio fiscal de la empresa.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la reducción de jornada ya es aplicable, por lo que las 40 horas rigen desde su publicación en el Diario Oficial de la Federación.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que los cambios ya se aplican retroactivamente, debiendo indemnizar a los trabajadores por el tiempo excedente de este año.", correct: false }
+            ],
+            feedback: "La reforma de las 40 horas (de aprobarse) tiene un periodo de vacatio legis estipulado para entrar en vigor hasta 2027."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Redacté el contrato perfecto. Cláusula 12: 'El patrón está facultado para que, unicamente mediando una causa justificada, sea inmovilizado el salario del trabajador'. Es brillante, la firmaron y es legal.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que esta cláusula tenga validez; en el derecho laboral se debe tener por no puesta, ya que el salario es inembargable y su retención es un delito sin importar si está firmada.", correct: true },
+                { text: "Señor Korda, le informo que es falso que sea brillante; para inmovilizar el salario necesita forzosamente la firma de dos testigos y la aprobación de la junta local de conciliación.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la cláusula es válida siempre y cuando la causa justificada esté tipificada previamente en el reglamento interior de trabajo.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el contrato obliga a las partes, por lo que al estar firmada la inmovilización procede automáticamente ante faltas graves.", correct: false }
+            ],
+            feedback: "Cualquier cláusula que implique renuncia de derechos o retención de salario se tiene por 'no puesta' (es nula de pleno derecho)."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'El ex-empleado de la planta 3 nos quiere demandar laboralmente por despido. Pero el muy iluso jamás firmó su contrato de trabajo. ¡Es lo más seguro que no pueda hacer nada!'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que estemos a salvo; la falta de contrato es imputable al patrón y la relación laboral se presume con el simple hecho de haber prestado el servicio.", correct: true },
+                { text: "Señor Korda, le informo que es falso que no pueda demandar, pero él tendría que probar forzosamente con documentos notariados y testimonios la existencia de la relación.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que sin el contrato físico el trabajador pierde todos sus derechos de liquidación y solo puede exigir salarios caídos.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que no puede demandar, ya que para iniciar un juicio laboral se requieren ambos elementos: el contrato físico y el alta patronal.", correct: false }
+            ],
+            feedback: "El artículo 21 de la LFT presume la existencia del contrato y la relación de trabajo. El patrón tiene la carga de la prueba."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Para cumplir con ese estúpido principio de 'Trabajo Digno o Decente', he ordenado a los supervisores que se nos trate amablemente a todos. Con unas sonrisas evitamos cualquier multa.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que baste con eso; el que 'se nos trate amablemente' no es una característica legal del trabajo digno. Este exige seguridad social, respeto a la dignidad y no discriminación.", correct: true },
+                { text: "Señor Korda, le informo que es falso que la amabilidad cuente; el trabajo digno se limita exclusivamente a erradicar las jornadas inhumanas y prohibir fumar en el establecimiento.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la amabilidad es el pilar del trabajo digno, junto con señalar lugares recreativos para pagar el salario.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que cumplir con un trato amable exime a la empresa de auditorías sobre acoso laboral y equidad de género de forma inmediata.", correct: false }
+            ],
+            feedback: "El Trabajo Digno (Art. 2 LFT) tiene elementos específicos (salario remunerador, seguridad social, capacitación), no incluye vaguedades como 'ser amables'."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Los policías municipales que contratamos como seguridad externa nos quieren armar un sindicato bajo la Ley Federal del Trabajo. ¡Los voy a despedir a todos bajo la LFT!'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que puedan usar la LFT; los policías son empleados públicos y no les aplica esta ley, ya que están regulados por el Apartado B del artículo 123.", correct: true },
+                { text: "Señor Korda, le informo que es falso que puedan hacer sindicato, pero la mayoría sí son trabajadores amparados por la LFT dependiendo de su antigüedad en la corporación.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que les aplica la LFT, ya que cualquier corporación de seguridad privada o subcontratada se rige por las mismas normas sindicales.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la LFT los ampara, pero solo si su contrato eventual supera los seis meses de servicio continuo en la planta.", correct: false }
+            ],
+            feedback: "Militares, marinos y cuerpos de seguridad pública se rigen por sus propias leyes (Art. 123 Apartado B, fracción XIII)."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Voy a dar de alta a mis nuevos gerentes ejecutivos en el ISSSTE en lugar del IMSS. Sus cuotas patronales son más baratas y ambos ofrecen seguridad social por igual al trabajador privado.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que pueda elegir; la decisión no depende del contrato. Uno de ellos (el ISSSTE) está reservado exclusivamente para personas reguladas por el artículo 123 apartado B constitucional.", correct: true },
+                { text: "Señor Korda, le informo que es falso que el ISSSTE sea más barato, pero usted puede afiliar a sus trabajadores ahí si demuestra que proveemos servicios de licitación al gobierno.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que puede afiliarlos al ISSSTE si el contrato del trabajador especifica una modalidad de asimilados a salarios en la iniciativa privada.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que ambos son opcionales para la iniciativa privada, pero el trámite en el ISSSTE requiere una fianza corporativa anual.", correct: false }
+            ],
+            feedback: "El IMSS es para trabajadores de la iniciativa privada (Apartado A); el ISSSTE es para trabajadores al servicio del Estado (Apartado B)."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Extraño la primera etapa de regulación laboral de la historia. Ahí sí había beneficios reales para nosotros los patrones emprendedores sin tanta burocracia estatal.'",
+            opts: [
+                { text: "Señor Korda, le informo que es cierto que en esa época el mayor beneficio era que la contratación era sencilla y sin intervención gubernamental, guiándose solo por el derecho civil.", correct: true },
+                { text: "Señor Korda, le informo que es cierto que el beneficio principal era la discriminación salarial permitida por ley, maximizando el margen de ganancia sin dar explicaciones.", correct: false },
+                { text: "Señor Korda, le informo que es falso que hubiera contratos; el principal beneficio de esa etapa era la esclavitud legalizada y el trabajo infantil sin ningún tipo de restricciones.", correct: false },
+                { text: "Señor Korda, le informo que es falso que fuera sin intervención; el gobierno controlaba los salarios y precios, pero nos beneficiaba prohibiendo las huelgas y los sindicatos.", correct: false }
+            ],
+            feedback: "En la primera etapa (liberalismo clásico), las relaciones de trabajo se consideraban contratos civiles de arrendamiento de servicios, sin protección al trabajador."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'La segunda etapa de regulación laboral, esa donde nos empezaron a imponer reglas y derechos, surgió gracias a la aparición de las computadoras y la supuesta esclavitud digital.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que fuera por las computadoras; los hechos históricos que enmarcaron el surgimiento de esta etapa fueron la Revolución Francesa y la Independencia de Estados Unidos.", correct: true },
+                { text: "Señor Korda, le informo que es falso que fuera la Revolución Francesa; el detonante histórico exclusivo para la regulación fue la Revolución Industrial inglesa.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que esa etapa comenzó con la Primera Guerra Mundial y la abolición absoluta de la esclavitud en Sudáfrica.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la Segunda Guerra Mundial consolidó esta etapa obligando a los gobiernos a crear la Organización Internacional del Trabajo.", correct: false }
+            ],
+            feedback: "La segunda etapa (intervencionismo de Estado) tiene sus raíces ideológicas en los movimientos de la Revolución Francesa y la Independencia de USA."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'El principio del trabajo como derecho y deber social es un invento moderno. En la antigüedad a las personas que no hacían algo productivo simplemente las mandaban a trabajar la parcela familiar.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que solo los mandaran a la parcela; en la antigüedad, las personas que no se dedicaban a algo productivo eran condenadas severamente a la muerte y el destierro.", correct: true },
+                { text: "Señor Korda, le informo que es falso que hubiera castigos letales; la máxima sanción era convertirlos en siervos del Estado por diez años en obras públicas.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que las sociedades antiguas los condenaban a realizar servicio a favor de la comunidad y trabajo forzado exclusivo en el ejército.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la inactividad era tolerada y respetada siempre y cuando el ciudadano pagara un impuesto de ocio al monarca.", correct: false }
+            ],
+            feedback: "En las sociedades antiguas, el ocio se castigaba de forma extrema (muerte o destierro) al considerarse perjudicial para la supervivencia del grupo."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Por el Principio de Libertad de Trabajo, mis empleados pueden y deben realizar cualquier actividad que genere ingresos extra a la empresa, como la reventa de boletos para conciertos a gran escala.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que la reventa de boletos sea legal; aunque hay libertad de trabajo, esta no aplica si la actividad es ilícita, como la especulación no autorizada.", correct: true },
+                { text: "Señor Korda, le informo que es falso que la reventa sea ilícita, lo que realmente está prohibido es trabajar para una empresa que ofrezca préstamos con intereses elevados a los obreros.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que puede hacerlo, al igual que la compraventa de criptodivisas, siempre y cuando se paguen los impuestos requeridos por el SAT.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que cualquier actividad es lícita en el libre mercado, a excepción de la venta de contenido erótico o sexual dentro del centro de trabajo.", correct: false }
+            ],
+            feedback: "La libertad de trabajo consagrada en el Art. 5 Constitucional tiene como límite infranqueable que la actividad sea lícita."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Contraté a 50 albañiles para reparar de emergencia el techo que colapsó por la tormenta. Como soy bondadoso, los tendré como trabajadores de planta, así si hay otra emergencia ya están listos.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que deba darles planta; para emergencias o reparaciones extraordinarias la ley contempla perfectamente la figura del trabajador transitorio o eventual.", correct: true },
+                { text: "Señor Korda, le informo que es falso que existan trabajadores eventuales para emergencias; debe subcontratarlos bajo el esquema especializado autorizado por la STPS.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que deben ser de planta, ya que las reparaciones a la infraestructura de la empresa se consideran actividades continuas y permanentes.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la ley prohíbe el trabajo transitorio cuando se trata de desastres naturales que afecten el centro de trabajo directamente.", correct: false }
+            ],
+            feedback: "La LFT permite contrataciones por tiempo determinado cuando tenga por objeto sustituir a otro trabajador o atender tareas extraordinarias (transitorios)."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'A los nuevos directores los pondré bajo un 'contrato a prueba' por 8 meses. Si no me gustan sus resultados corporativos, los echo a la calle sin pagarles un centavo.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que pueda hacerlo por 8 meses; el contrato a prueba para puestos directivos o gerenciales tiene un límite máximo e improrrogable de 180 días.", correct: true },
+                { text: "Señor Korda, le informo que es falso que pueda echarlos sin liquidar, pero el límite de prueba para cualquier puesto en la empresa es estrictamente de 30 días naturales.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el periodo de prueba para directivos puede extenderse hasta por un año si el consejo de administración lo aprueba por escrito.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la prueba dura 8 meses, pero durante ese periodo usted está obligado a pagarles el doble de cuotas al seguro social.", correct: false }
+            ],
+            feedback: "Periodo de prueba (Art. 39-A): 30 días para operativos, hasta 180 días para puestos de dirección, gerenciales o técnicos especializados."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'He ideado un contrato de 'capacitación inicial' por 3 años. Les pagaré la mitad del salario mínimo mientras aprenden a usar nuestras máquinas. ¡Es un ahorro corporativo brillante!'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que la capacitación dure 3 años y se pague menos del mínimo; este contrato dura máximo 3 o 6 meses y el salario jamás puede ser inferior al mínimo legal.", correct: true },
+                { text: "Señor Korda, le informo que es falso que pueda durar 3 años, el límite es de 1 año, pero sí es legal pagarles por debajo del mínimo por su estatus de aprendices.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la ley permite pagar el 50% del salario mínimo durante la capacitación, siempre que la empresa les brinde alimentación y transporte.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el esquema de aprendices de la LFT exime al patrón de cumplir con los tabuladores salariales mínimos de forma indefinida.", correct: false }
+            ],
+            feedback: "Capacitación Inicial (Art. 39-B): Máximo 3 meses (operativos) o 6 meses (directivos). Disfrutan del salario, seguridad social y prestaciones de su puesto."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'El contrato de los nuevos operativos es minimalista: solo incluye su nombre, sueldo y horario. Con eso basta para que tenga validez legal y nos proteja de futuras demandas.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que baste con eso; el artículo 25 exige más requisitos obligatorios como nacionalidad, edad, CURP, RFC, domicilio y la designación de beneficiarios para pagos por fallecimiento.", correct: true },
+                { text: "Señor Korda, le informo que es falso que baste con eso, también debe incluir forzosamente el testamento notariado del empleado como anexo al expediente.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que con esos tres datos es suficiente, ya que los demás requisitos como el CURP o RFC solo aplican para la contabilidad interna.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que es válido, la LFT establece que las condiciones no pactadas explícitamente en el contrato se presumirán a favor del trabajador.", correct: false }
+            ],
+            feedback: "El Art. 25 establece los requisitos formales del escrito en que consten las condiciones de trabajo, incluyendo la reciente obligación de designar beneficiarios."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Voy a despedir a todos los ingenieros locales y traeré a 50 especialistas europeos y asiáticos. Así tendré una plantilla 100% extranjera, más barata y altamente eficiente.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que pueda hacerlo legalmente; el artículo 7 de la LFT establece que toda empresa o establecimiento debe emplear al menos un 90% de trabajadores mexicanos.", correct: true },
+                { text: "Señor Korda, le informo que es falso que pueda tener 100%, la cuota máxima de extranjeros permitida por las autoridades migratorias es de apenas el 40% de la plantilla.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que puede hacerlo, siempre y cuando los extranjeros tramiten su visa de trabajo temporal y paguen un doble impuesto sobre la renta.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el talento extranjero no tiene límite porcentual cuando se trata de puestos de gerencia directiva o ramas muy especializadas.", correct: false }
+            ],
+            feedback: "El principio de preferencia nacional (Art. 7) obliga a los patrones a emplear un 90% de trabajadores mexicanos, salvo excepciones justificadas de técnicos calificados."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'A las mujeres de la línea de ensamble les pagaré un 20% menos que a los hombres. Total, es mi dinero y bajo el principio de libertad de empresa, yo decido cuánto vale el trabajo de cada quien.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que pueda pagarles menos; el principio de igualdad exige que a trabajo igual, desempeñado en puesto, jornada y condiciones iguales, debe corresponder salario igual.", correct: true },
+                { text: "Señor Korda, le informo que es falso que el problema sea el sueldo; el verdadero delito y sanción recae en que las mujeres tienen prohibido laborar en líneas de ensamble pesado.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que puede hacerlo, ya que el tabulador de salarios de la empresa es de índole privada y no está sujeto a revisión por los tribunales.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el principio de igualdad solo aplica para la raza y religión en el extranjero, no existiendo regulación nacional sobre la equidad de género.", correct: false }
+            ],
+            feedback: "El Art. 86 consagra el principio de 'a trabajo igual, salario igual', estableciendo la equidad de género y prohibiendo la discriminación salarial."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Para ahorrar costos masivamente, voy a contratar a unos chicos de 14 años. Como son menores de edad, los haré trabajar en el turno nocturno y no les pagaré el seguro social.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que pueda hacerlos trabajar de noche o sin seguro; los menores tienen prohibido el trabajo nocturno industrial y además, la edad mínima legal para laborar es de 15 años.", correct: true },
+                { text: "Señor Korda, le informo que es falso que pueda contratarlos de noche, pero sí es totalmente legal eximirlos del pago del seguro social por ser dependientes económicos de sus padres.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que puede contratarlos, la LFT permite el trabajo desde los 14 años siempre y cuando tengan el permiso firmado de sus tutores legales.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que los menores son la fuerza laboral más barata y flexible, y el único requisito de la ley es no ponerlos a cargar más de 20 kilos.", correct: false }
+            ],
+            feedback: "La edad mínima de admisión al empleo en México es de 15 años (Art. 22 Bis). Además, el trabajo nocturno industrial está terminantemente prohibido para menores de 18 años."
+        },
+        {
+            q: "<strong>[Korda]:</strong> 'Ya no voy a imprimir recibos de nómina ni dar comprobantes digitales. Yo les entrego su sobre con efectivo cada viernes y con que firmen en mi libreta de contabilidad es suficiente para la ley.'",
+            opts: [
+                { text: "Señor Korda, le informo que es falso que la libreta sea suficiente; la ley exige que el pago se documente obligatoriamente mediante comprobantes fiscales impresos o digitales (CFDI) que detallen percepciones y deducciones.", correct: true },
+                { text: "Señor Korda, le informo que es falso que no deba dar comprobantes, pero un recibo simple escrito a mano por el propio trabajador es completamente válido para evadir el uso del CFDI.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que la firma autógrafa en una bitácora física de la empresa es el único método aceptado en los juicios laborales como prueba irrefutable de pago.", correct: false },
+                { text: "Señor Korda, le informo que es cierto que el pago en efectivo exime a la empresa de emitir recibos, ya que la entrega de moneda de curso legal se avala por sí misma.", correct: false }
+            ],
+            feedback: "La entrega del CFDI (Comprobante Fiscal Digital por Internet) de nómina es una obligación patronal ineludible y la principal prueba de pago en juicios (Art. 101 y 804)."
+        }
+    ];
+
+    var crisisQuestion = {
+        opts: [
+            { text: "Señor Korda, le informo que es falso que el soborno nos salve; ocultar trabajadores y cohechar a un funcionario son delitos penales graves. Debemos asumir las multas y regularizar los contratos para evitar la cárcel.", correct: true },
+            { text: "Señor Korda, le informo que es falso que debamos esconderlos a todos; solo debemos encerrar a los extranjeros indocumentados, los albañiles eventuales pueden argumentar legalmente que están de visita.", correct: false },
+            { text: "Señor Korda, le informo que es cierto que ganaríamos tiempo, pero la cuota de soborno corporativo para la STPS es de un mínimo de $500,000 según el tabulador extraoficial de inspectores.", correct: false },
+            { text: "Señor Korda, le informo que es cierto que el soborno es la única vía para salvar el proyecto, pero el pago debe hacerse mediante transferencia internacional en criptomonedas para no dejar rastro fiscal.", correct: false }
+        ],
+        feedback: "Intentar encubrir violaciones laborales (falta de contratos, cuotas de extranjeros) mediante el cohecho y privación de la libertad agrava la situación, transformando una multa administrativa en delitos penales de cárcel directa."
+    };
+
+    var currentQuestions = [];
+    var currentQIndex = 0;
+    var compliance = 100;
+    var passThreshold = 60;
+    var nombreAlumno = "";
+    var crisisPassed = false;
+
+    // Mezcla las preguntas pero mantiene intactas las opciones
+    function mezclarPreguntas(array) {
+        var copia = array.slice();
+        for (var i = copia.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = copia[i];
+            copia[i] = copia[j];
+            copia[j] = temp;
+        }
+        return copia;
+    }
+
+    function iniciarSimulador() {
+        var inputNombre = document.getElementById('student-name');
+        if (inputNombre.value.trim() === "") {
+            alert("⚠️ Por favor, ingresa tu firma (nombre legal) para el expediente corporativo.");
+            inputNombre.focus();
+            return;
+        }
+        
+        nombreAlumno = inputNombre.value.trim();
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        
+        currentQuestions = mezclarPreguntas(dbLaboral);
+        cargarPregunta();
+    }
+
+    function cargarPregunta() {
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+        
+        var qData = currentQuestions[currentQIndex];
+        document.getElementById('q-counter').innerText = "Expediente: " + (currentQIndex + 1) + "/20";
+        document.getElementById('q-text').innerHTML = qData.q;
+
+        var optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = '';
+
+        // Patrón matemático para las respuestas correctas: A, B, C, D, D, C, B, A
+        var pattern = [0, 1, 2, 3, 3, 2, 1, 0];
+        var targetIndex = pattern[currentQIndex % 8];
+
+        var correctOpt = qData.opts.find(o => o.correct);
+        var incorrectOpts = qData.opts.filter(o => !o.correct);
+
+        var finalOpts = [];
+        var incorrectCounter = 0;
+        
+        for(var i=0; i<4; i++) {
+            if(i === targetIndex) {
+                finalOpts.push(correctOpt);
+            } else {
+                finalOpts.push(incorrectOpts[incorrectCounter]);
+                incorrectCounter++;
+            }
+        }
+
+        finalOpts.forEach(function(opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button'; 
+            btn.className = 'option-btn';
+            btn.innerHTML = opt.text;
+            // Usamos setAttribute para asegurar compatibilidad total y evitar fallos del DOM
+            btn.setAttribute('data-correct', opt.correct);
+            btn.onclick = function() {
+                verificarRespuesta(this, false);
+            };
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function verificarRespuesta(botonSeleccionado, isCrisis) {
+        var selector = isCrisis ? '#crisis-options-box .option-btn' : '#options-box .option-btn';
+        var botones = document.querySelectorAll(selector);
+        
+        // Bloquear clics adicionales
+        botones.forEach(function(b) {
+            b.style.pointerEvents = 'none';
+        });
+
+        var feedbackBox = document.getElementById(isCrisis ? 'crisis-feedback-box' : 'feedback-box');
+        feedbackBox.style.display = 'block';
+        
+        var feedbackText = isCrisis ? crisisQuestion.feedback : currentQuestions[currentQIndex].feedback;
+        
+        // Lectura segura del atributo
+        var esCorrecta = botonSeleccionado.getAttribute('data-correct') === 'true';
+
+        if (esCorrecta) {
+            if(isCrisis) crisisPassed = true;
+            botonSeleccionado.style.background = '#d4edda';
+            botonSeleccionado.style.borderLeftColor = 'var(--success)';
+            feedbackBox.style.background = '#d4edda';
+            feedbackBox.style.color = 'var(--success)';
+            feedbackBox.innerHTML = "<strong>✅ Asesoría Validada:</strong> " + feedbackText;
+        } else {
+            if(isCrisis) crisisPassed = false;
+            botonSeleccionado.style.background = '#fce8e6';
+            botonSeleccionado.style.borderLeftColor = 'var(--fenician-red)';
+            
+            if(!isCrisis) {
+                compliance -= 5; 
+                actualizarUI();
+            }
+            
+            // Revelar la correcta
+            botones.forEach(function(b) {
+                if(b.getAttribute('data-correct') === 'true') {
+                    b.style.border = '2px dashed var(--success)';
+                    b.style.background = '#f0fdf4';
+                }
+            });
+
+            feedbackBox.style.background = '#fce8e6';
+            feedbackBox.style.color = 'var(--fenician-red)';
+            feedbackBox.innerHTML = "<strong>❌ Infracción Legal Detectada:</strong> " + feedbackText;
+        }
+
+        if(isCrisis) {
+            document.getElementById('btn-finish').style.display = 'block';
+        } else {
+            document.getElementById('btn-next').style.display = 'block';
+        }
+    }
+
+    function actualizarUI() {
+        var popBar = document.getElementById('compliance-bar');
+        
+        if(popBar) {
+            popBar.innerText = "Cumplimiento Legal: " + compliance + "%";
+            if (compliance < passThreshold) {
+                popBar.style.color = '#ff4c4c';
+            }
+        }
+    }
+
+    function siguientePregunta() {
+        currentQIndex++;
+        if (currentQIndex < currentQuestions.length) {
+            cargarPregunta();
+        } else {
+            mostrarCrisis();
+        }
+    }
+
+    function mostrarCrisis() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('crisis-screen').style.display = 'block';
+
+        var optionsBox = document.getElementById('crisis-options-box');
+        optionsBox.innerHTML = '';
+
+        var correctOpt = crisisQuestion.opts.find(o => o.correct);
+        var incorrectOpts = crisisQuestion.opts.filter(o => !o.correct);
+
+        var finalOpts = [];
+        var incorrectCounter = 0;
+        
+        // En la crisis, la respuesta correcta la ponemos en la opción 1 (índice 0)
+        for(var i=0; i<4; i++) {
+            if(i === 0) {
+                finalOpts.push(correctOpt);
+            } else {
+                finalOpts.push(incorrectOpts[incorrectCounter]);
+                incorrectCounter++;
+            }
+        }
+
+        finalOpts.forEach(function(opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button'; 
+            btn.className = 'option-btn';
+            btn.innerHTML = opt.text;
+            btn.setAttribute('data-correct', opt.correct);
+            btn.onclick = function() {
+                verificarRespuesta(this, true);
+            };
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function mostrarPantallaFinal() {
+        document.getElementById('crisis-screen').style.display = 'none';
+        document.getElementById('end-screen').style.display = 'block';
+        
+        document.getElementById('cert-name').innerText = nombreAlumno;
+        document.getElementById('cert-score').innerText = "Cumplimiento Legal Retenido: " + compliance + "%";
+        
+        var certCrisis = document.getElementById('cert-crisis');
+        var evalText = "";
+
+        if(crisisPassed) {
+            certCrisis.innerText = "Inspección STPS: SOBORNO EVITADO - MULTAS ASUMIDAS";
+            certCrisis.style.color = "var(--success)";
+        } else {
+            certCrisis.innerText = "Inspección STPS: SOBORNO FALLIDO - CLAUSURA PENAL";
+            certCrisis.style.color = "var(--fenician-red)";
+        }
+        
+        var certStatus = document.getElementById('cynical-eval');
+        if (compliance >= passThreshold && crisisPassed) {
+            evalText = '"Su rigor jurídico ha logrado contener mis instintos corporativos. Hemos perdido algo de dinero en liquidaciones y multas, pero al menos evitó que me arrestaran. Conserva su puesto... por ahora."';
+        } else if (compliance >= passThreshold && !crisisPassed) {
+            evalText = '"Conocía bien la ley de escritorio, pero su cobardía ante la crisis real nos llevó a cometer un delito penal en la inspección. La empresa está clausurada y usted será cómplice."';
+        } else {
+            evalText = '"Usted es un fraude como asesor legal. Su ignorancia permitió que mis políticas abusivas nos llenaran de demandas laborales millonarias. Está despedido y sin finiquito."';
+        }
+        certStatus.innerText = evalText;
+    }
+
+    function descargarPDF() {
+        if (typeof html2pdf === 'undefined') {
+            alert("Módulo PDF inicializando. Por favor, intenta en unos segundos.");
+            return;
+        }
+        var elemento = document.getElementById('certificado');
+        var opt = {
+            margin:       0.5,
+            filename:     'Auditoria_Laboral_Fenicia_' + nombreAlumno.replace(/\s+/g, '_') + '.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(elemento).save();
+    }
+
+    function enviarWhatsApp() {
+        var estatus = compliance >= passThreshold ? 'Logré contener las ilegalidades del Señor Korda y salvé la empresa.' : 'Fui despedido por mi ignorancia en la LFT.';
+        var estadoCrisis = crisisPassed ? 'Superé la crisis sin recurrir al soborno.' : 'Cometimos delitos graves ante la STPS.';
+        
+        var mensaje = "Director, soy " + nombreAlumno + ". Concluí la auditoría laboral del Proyecto Fenicia. Mi nivel de Cumplimiento Legal fue del " + compliance + "%. " + estadoCrisis + " " + estatus;
+        
+        var url = "https://wa.me/522221158614?text=" + encodeURIComponent(mensaje);
+        window.open(url, '_blank');
+    }
+</script>
+
+</body>
+</html>
